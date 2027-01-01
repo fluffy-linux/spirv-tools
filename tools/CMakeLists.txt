@@ -92,10 +92,6 @@ if (NOT ${SPIRV_SKIP_EXECUTABLES})
     set(SPIRV_INSTALL_TARGETS ${SPIRV_INSTALL_TARGETS} spirv-objdump)
   endif()
 
-  if(NOT (${CMAKE_SYSTEM_NAME} STREQUAL "iOS"))
-    set(SPIRV_INSTALL_TARGETS ${SPIRV_INSTALL_TARGETS} spirv-reduce)
-  endif()
-
   if(SPIRV_BUILD_FUZZER)
     add_spvtools_tool(TARGET spirv-fuzz SRCS fuzz/fuzz.cpp util/cli_consumer.cpp io.cpp LIBS SPIRV-Tools-fuzz ${SPIRV_TOOLS_FULL_VISIBILITY})
     set(SPIRV_INSTALL_TARGETS ${SPIRV_INSTALL_TARGETS} spirv-fuzz)
@@ -103,6 +99,11 @@ if (NOT ${SPIRV_SKIP_EXECUTABLES})
 
   if(ENABLE_SPIRV_TOOLS_INSTALL)
     install(TARGETS ${SPIRV_INSTALL_TARGETS} EXPORT SPIRV-Tools-toolsTargets)
+    if(NOT (${CMAKE_SYSTEM_NAME} STREQUAL "iOS"))
+      # Not in the export, which would want it installed with the others: it
+      # needs a shell, and they don't.
+      install(TARGETS spirv-reduce)
+    endif()
     export(EXPORT SPIRV-Tools-toolsTargets FILE SPIRV-Tools-toolsTargets.cmake)
 
     spvtools_config_package_dir(SPIRV-Tools-tools PACKAGE_DIR)
